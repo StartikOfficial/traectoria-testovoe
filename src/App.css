@@ -1,0 +1,592 @@
+:root {
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --bg-color: #f1f5f9;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --danger-color: #ef4444;
+  --success-color: #10b981;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  margin: 0;
+}
+
+#root {
+  margin: 0 auto;
+  width: 100%;
+}
+
+.app-container {
+  min-height: 100vh;
+  width: 100%;
+  margin: 0 auto;
+  max-width: 1920px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 2rem;
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .main-content {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    align-items: start;
+    gap: 2.5rem;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+.vehicle-grid {
+  display: grid;
+  /* CSS variables to compute per-card min-width based on the number of columns */
+  --cols: 1; /* overridden in media queries */
+  --gap: 2rem;
+  /* allow cards to wrap into multiple columns; smaller min width so more cards can fit on wide screens */
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-auto-rows: min-content;
+  gap: var(--gap);
+  row-gap: 2.5rem;
+  align-items: start;
+  /* make sure grid items stretch to fill their grid cell so editing a single card doesn't cause it to shrink */
+  justify-items: stretch;
+}
+
+/* On larger viewports, prefer fixed column counts for a more compact grid */
+@media (min-width: 1024px) {
+  .vehicle-grid {
+    /* two equal-width columns */
+    grid-template-columns: repeat(2, 1fr);
+    --cols: 2;
+  }
+}
+
+@media (min-width: 1400px) {
+  .vehicle-grid {
+    /* three equal-width columns */
+    grid-template-columns: repeat(3, 1fr);
+    --cols: 3;
+  }
+}
+
+@media (min-width: 2000px) {
+  .vehicle-grid {
+    /* four equal-width columns */
+    grid-template-columns: repeat(4, 1fr);
+    --cols: 4;
+  }
+}
+
+/* compute a min-width for vehicle cards so an editing card's min width equals available grid width divided by the number of columns */
+.vehicle-card {
+  /* ensure the card doesn't shrink below its computed column width */
+  min-width: calc((100% - ((var(--cols) - 1) * var(--gap))) / var(--cols));
+  box-sizing: border-box; /* include padding/border in width calculations */
+}
+
+.vehicle-card {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  background-color: var(--card-bg);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  text-align: left;
+  color: var(--text-main);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.vehicle-card h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.25rem;
+  color: var(--text-main);
+  border-bottom: 2px solid var(--bg-color);
+  padding-bottom: 0.5rem;
+  /* Long value handling */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.vehicle-card h3:hover {
+  white-space: normal;
+  word-break: break-all;
+}
+
+.vehicle-card p {
+  margin: 0.5rem 0;
+  color: var(--text-muted);
+  /* Long value handling */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.content-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.content-row span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vehicle-card p:hover {
+  white-space: normal;
+  word-break: break-all;
+  overflow: visible;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--card-bg);
+  padding: 0.75rem 1.25rem;
+  border-radius: 100px;
+  border: 1px solid var(--border-color);
+  width: fit-content;
+  margin-bottom: 2rem;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 6px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: white;
+  border-radius: 20px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  color: var(--text-main);
+}
+
+.controls button:focus {
+  outline: none;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.controls button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.controls button.active {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.sort-icon {
+  width: 16px;
+  height: 16px;
+  filter: grayscale(1) opacity(0.5);
+}
+
+.active .sort-icon {
+  filter: brightness(0) invert(1);
+}
+
+.sort-icon.asc {
+  transform: scaleY(-1);
+}
+
+.add-vehicle-form {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  margin-bottom: 2rem;
+  text-align: left;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.add-vehicle-form input,
+.edit-form input {
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+  color: var(--text-main);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  width: 100%;
+  min-width: 0; /* Important: allow inputs to be smaller than default size */
+  box-sizing: border-box;
+}
+
+.add-vehicle-form input:focus,
+.edit-form input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.add-vehicle-form button[type='submit'] {
+  background: var(--primary-color);
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  grid-column: 1 / -1;
+  transition: background-color 0.2s;
+}
+
+.add-vehicle-form button[type='submit']:hover {
+  background: var(--primary-hover);
+}
+
+.error-text {
+  color: var(--danger-color);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Loading dots animation (1 -> 2 -> 3 -> repeat) */
+.loading-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin: 0.5rem auto;
+}
+.loading-dots .loading-text {
+  margin-right: 0.25rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.loading-dots .dot {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0);
+  /* smooth reveal — we'll stagger with animation-delay */
+  animation: loading-dot 1.2s infinite ease-in-out;
+}
+.loading-dots .dot1 {
+  animation-delay: 0s;
+}
+.loading-dots .dot2 {
+  animation-delay: 0.2s;
+}
+.loading-dots .dot3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes loading-dot {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* Toast notification styles */
+.notification {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 9999;
+  background: var(--success-color);
+  color: var(--text-main);
+  border: 1px solid rgba(30, 41, 59, 0.06);
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  box-shadow:
+    0 8px 24px rgba(16, 24, 40, 0.08),
+    0 2px 6px rgba(2, 6, 23, 0.04);
+  font-weight: 600;
+  min-width: 200px;
+  max-width: 360px;
+  display: inline-block;
+  animation: toast 3s ease forwards;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+/* Center toast on small screens */
+@media (max-width: 768px) {
+  .notification {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    top: 1rem;
+    width: calc(100% - 2rem);
+    max-width: none;
+  }
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.card-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: white;
+  color: var(--text-main);
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-actions button:focus,
+.add-vehicle-form button:focus {
+  outline: none;
+}
+
+.card-actions button:focus-visible,
+.add-vehicle-form button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.btn-edit,
+.btn-cancel {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.btn-edit:hover,
+.btn-cancel:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.btn-delete {
+  color: var(--danger-color);
+  border-color: #fecaca;
+}
+.btn-delete:hover {
+  background: #fee2e2;
+  border-color: var(--danger-color);
+}
+.btn-save {
+  background: var(--success-color) !important;
+  color: white !important;
+  border: none !important;
+}
+.btn-save:hover {
+  background: #059669 !important;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.maplibregl-popup-content {
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-color);
+  font-family: inherit;
+  color: var(--text-color);
+  background: var(--card-bg);
+  position: relative;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: var(--card-bg) !important;
+  border-bottom-color: var(--card-bg) !important;
+}
+
+.maplibregl-popup-close-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-muted);
+  border-radius: 50%;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.maplibregl-popup-close-button:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--text-color);
+}
+
+.map-popup-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-popup-content h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.map-popup-content p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.popup-price {
+  font-weight: 600;
+  color: var(--primary-color) !important;
+  margin-top: 4px !important;
+}
+
+.map-container {
+  height: 400px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .map-container {
+    height: 500px;
+  }
+}
+
+.list-section {
+  min-width: 0;
+}
